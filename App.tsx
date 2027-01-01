@@ -758,23 +758,48 @@ const App: React.FC = () => {
     } else {
       const normalizedEmail = identifier.trim().toLowerCase();
       const isMasterAdmin = normalizedEmail === adminProfile.email.toLowerCase() && password === adminProfile.password;
-      // Re-read the canonical admin profile at login time so stale app state or
-      // legacy cached config cannot incorrectly reject an authorized partial admin.
+      // Load both current and legacy admin records at login. During the schema
+      // migration, either column may contain valid partial-admin entries.
       let currentAdminProfile = adminProfile;
       try {
         const { data: configRow, error: configError } = await supabase
           .from('site_config')
-          .select('adminProfile')
+          .select('adminProfile, admin_profile')
           .eq('id', configId)
           .maybeSingle();
-        if (!configError && configRow?.adminProfile) {
-          currentAdminProfile = safeParse(configRow.adminProfile) as AdminUser;
+
+        if (configError) {
+          console.error("[App] Failed to refresh admin profiles:", configError.message);
+        } else if (configRow) {
+          const jsonbProfile = safeParse(configRow.adminProfile) as AdminUser;
+          const legacyProfile = safeParse(configRow.admin_profile) as AdminUser;
+          const candidates = [
+            ...(Array.isArray(jsonbProfile.partialAdmins) ? jsonbProfile.partialAdmins : []),
+            ...(Array.isArray(legacyProfile.partialAdmins) ? legacyProfile.partialAdmins : []),
+            ...(Array.isArray(adminProfile.partialAdmins) ? adminProfile.partialAdmins : [])
+          ];
+          const uniqueAdmins = new Map<string, any>();
+          candidates.forEach((pa: any) => {
+            const email = pa?.email?.trim().toLowerCase();
+            if (email) uniqueAdmins.set(email, { ...(uniqueAdmins.get(email) || {}), ...pa, email });
+          });
+          currentAdminProfile = {
+            ...adminProfile,
+            ...legacyProfile,
+            ...jsonbProfile,
+            partialAdmins: Array.from(uniqueAdmins.values())
+          };
           setAdminProfile(prev => ({ ...prev, ...currentAdminProfile }));
-        } else if (configError) {
-          console.warn("[App] Could not refresh canonical admin profile:", configError.message);
+          console.info("[App] Admin authorization profiles loaded:", {
+            jsonbCount: jsonbProfile.partialAdmins?.length || 0,
+            legacyCount: legacyProfile.partialAdmins?.length || 0,
+            mergedCount: uniqueAdmins.size,
+            requestedEmail: normalizedEmail,
+            matched: uniqueAdmins.has(normalizedEmail)
+          });
         }
       } catch (refreshError) {
-        console.warn("[App] Admin profile refresh failed; using hydrated config:", refreshError);
+        console.error("[App] Admin profile refresh exception:", refreshError);
       }
 
       const partialAdmin = currentAdminProfile.partialAdmins?.find(
