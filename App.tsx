@@ -1161,7 +1161,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className={`min-h-screen flex flex-col transition-colors duration-200 ${darkMode ? 'dark bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`}>
-      {!(role === UserRole.STUDENT && currentPage === 'student-dashboard') && (
+      {!((role !== UserRole.GUEST) && ['student-dashboard', 'admin-dashboard', 'teacher-dashboard', 'omr'].includes(currentPage)) && (
       <Navbar 
         currentPage={currentPage} 
         navigate={navigate} 
@@ -1308,7 +1308,7 @@ const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!(role === UserRole.STUDENT && currentPage === 'student-dashboard') && (
+      {!((role !== UserRole.GUEST) && ['student-dashboard', 'admin-dashboard', 'teacher-dashboard', 'omr'].includes(currentPage)) && (
       <Footer 
         data={footerData} 
         navigate={navigate}
@@ -1322,7 +1322,8 @@ const App: React.FC = () => {
             if (dismissedNoticeIds.includes(notice.id)) return false;
             if (role === UserRole.ADMIN) return false;
             if (role === UserRole.STUDENT) {
-              return notice.batch === 'All' || notice.batch === user?.batch;
+              // Class schedule notices are not shown as interruptive popups in the student portal.
+              return notice.type !== 'Class Schedule' && (notice.batch === 'All' || notice.batch === user?.batch);
             }
             if (role === UserRole.TEACHER) {
               return notice.facultyId === user?.id || notice.facultyId === 'All';
