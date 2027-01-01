@@ -1315,7 +1315,8 @@ const App: React.FC = () => {
       />
 
       )}
-      {/* Notice Notification Overlay */}
+      {/* Teacher-only notice popups. Student portal intentionally has no notice or schedule popups. */}
+      {role === UserRole.TEACHER && (
       <div className="fixed bottom-24 right-6 z-[999] flex flex-col gap-4 pointer-events-none">
         {notices
           .filter(notice => {
@@ -1367,6 +1368,7 @@ const App: React.FC = () => {
             </motion.div>
           ))}
       </div>
+      )}
       </div>
     </ErrorBoundary>
   );
