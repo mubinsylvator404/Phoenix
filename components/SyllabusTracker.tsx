@@ -29,152 +29,11 @@ interface SyllabusTrackerProps {
   teachers?: Teacher[];
 }
 
-const DEFAULT_CHAPTERS: Record<string, string[]> = {
-  'পদার্থবিজ্ঞান ১ম পত্র': [
-    'ভৌত জগত ও পরিমাপ',
-    'ভেক্টর',
-    'গতিবিদ্যা',
-    'নিউটনীয় বলবিদ্যা',
-    'কাজ,শক্তি ও ক্ষমতা',
-    'মহakর্ষ ও অভিকর্ষ',
-    'পদার্থের গাঠনিক ধর্ম',
-    'পর্যায়বৃত্তিক গতি',
-    'তরঙ্গ',
-    'আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব'
-  ],
-  'পদার্থবিজ্ঞান ২য় পত্র': [
-    'তাপগতিবিদ্যা',
-    'স্থির তড়িৎ',
-    'চল তড়িৎ',
-    'তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব',
-    'তড়িৎ চৌম্বক আবেশ ও পরিবর্তী প্রবাহ',
-    'জ্যামিতিক আলোকবিজ্ঞান',
-    'ভৌত আলোকবিজ্ঞান',
-    'আধুনিক পদার্থবিজ্ঞানের সূচনা',
-    'পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান',
-    'সেমিকন্ডাক্টর ও ইলেক্ট্রনিক্স',
-    'জ্যোতির্বিজ্ঞান'
-  ],
-  'রসায়ন ১ম পত্র': [
-    'ল্যাবরেটরির নিরাপদ ব্যবহার',
-    'গুণগত রসায়ন',
-    'মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন',
-    'রাসায়নিক পরিবর্তন',
-    'কর্মমুখী রসায়ন'
-  ],
-  'রসায়ন ২য় পত্র': [
-    'পরিবেশ রসায়ন',
-    'জৈব রসায়ন',
-    'পরিমাণগত রসায়ন',
-    'তড়িৎ রসায়ন',
-    'অর্থনৈতিক রসায়ন'
-  ],
-  'উচ্চতরগণিত ১ম পত্র': [
-    'ম্যাট্রিক্স ও নির্ণায়ক',
-    'ভেক্টর',
-    'সরলরেখা',
-    'বৃত্ত',
-    'বিন্যাস ও সমাবেশ',
-    'ত্রিকোণমিতিক অনুপাত',
-    'সংযুক্ত ও যৌগিক কোণের ত্রিকোণমিতিক অনুপাত',
-    'ফাংশন ও ফাংশনের লেখচিত্র',
-    'অন্তরীকরণ',
-    'যোগজীকরণ'
-  ],
-  'উচ্চতরগণিত ২য় পত্র': [
-    'বাস্তব সংখ্যা ও অসমতা',
-    'যোগাশ্রয়ী প্রোগ্রাম',
-    'জটিল সংখ্যা',
-    'বহুপদী ও বহুপদী সমীকরণ',
-    'দ্বিপদী বিস্তৃতি',
-    'কনিক',
-    'বিপরীত ত্রিকোণমিতিক ফাংশনও ত্রিকোণমিতিক সমীকরণ',
-    'স্থিতিবিদ্যা',
-    'সমতলে বস্তুকণার গতি',
-    'বিস্তার পরিমাপ ও সম্ভাবনা'
-  ],
-  'উদ্ভিদবিজ্ঞান': [
-    'কোষ ও কোষের গঠন',
-    'কোষ বিভাজন',
-    'কোষ রসায়ন',
-    'অণুজীব',
-    'শৈবাল ও ছত্রাক',
-    'ব্রায়োফাইটা ও টেরিডোফাইটা',
-    'নগ্নবীজী ও আবৃতবীজী উদ্ভিদ',
-    'টিস্যু ও টিস্যুতন্ত্র',
-    'উদ্ভিদ শারীরতত্ত্ব',
-    'উদ্ভিদের প্রজনন',
-    'জীব প্রযুক্তি',
-    'জীবের পরিবেশ, বিস্তার ও সংরক্ষণ'
-  ],
-  'প্রাণিবিজ্ঞান': [
-    'প্রাণীর বিভিন্নতা ও শ্রেণিবিন্যাস',
-    'প্রাণীর পরিচিতিঃ হাইড্রা',
-    'প্রাণীর পরিচিতি: ঘাসফড়িং',
-    'প্রাণীর পরিচিতিঃ রুই মাছ',
-    'পরিপাক ও শোষণ',
-    'রক্ত ও রক্ত সঞ্চালন',
-    'শ্বসন ও শ্বাসক্রিয়া',
-    'বর্জ্য ও নিষ্কাশন',
-    'চলন ও অঙ্গচালনা',
-    'সমন্বয় ও নিয়ন্ত্রণ',
-    'মানব জীবনের ধারাবাহিকতা',
-    'মানবদেহের প্রতিরক্ষা',
-    'জিনতত্ত্ব ও বিবর্তন',
-    'প্রাণীর আচরণ'
-  ],
-  'তথ্য ও যোগাযোগ প্রযুক্তি': [
-    'বিশ্ব ও বাংলাদেশ',
-    'ডেটা কমিউনিকেশন ও কম্পিউটার নেটওয়ার্ক',
-    'সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস',
-    'ওয়েব ডিজাইন এবং HTML',
-    'প্রোগ্রামিং ভাষা',
-    'ডাটাবেইজ ম্যানেজমেন্ট সিস্টেম'
-  ],
-  'বাংলা ১ম পত্র': [
-    'all kobita',
-    'all golpo'
-  ],
-  'বাংলা ২য় পত্র': [
-    'বাংলা উচ্চারণের নিয়ম',
-    'বাংলা বানানের নিয়ম',
-    'বাংলা ভাষার ব্যাকরণিক শব্দশ্রেণি',
-    'উপসর্গ',
-    'প্রত্যয়',
-    'সমাস',
-    'বাক্যতত্ত্ব',
-    'বাংলা ভাষার অপপ্রয়োগ ও শুদ্ধ প্রয়োগ',
-    'কারক'
-  ],
-  'English 1st paper': [
-    'Unit 1',
-    'Unit 2',
-    'Unit 3',
-    'Unit 4',
-    'Unit 5',
-    'Unit 6',
-    'Unit 7',
-    'Unit 8',
-    'Unit 9',
-    'Unit 10',
-    'Unit 11',
-    'Unit 12'
-  ],
-  'English 2nd paper': [
-    'Articles',
-    'Preposition',
-    'Completing Sentences with clues',
-    'Completing Sentences',
-    'Right Form of Verbs',
-    'Changing Sentences',
-    'Narration',
-    'Pronoun Referencing',
-    'Modifiers',
-    'Sentence Connectors',
-    'Synonyms and Antonyms',
-    'Punctuation Marks'
-  ]
-};
+const SYLLABUS_SUBJECTS = [
+  'পদার্থবিজ্ঞান ১ম পত্র','পদার্থবিজ্ঞান ২য় পত্র','রসায়ন ১ম পত্র','রসায়ন ২য় পত্র',
+  'উচ্চতরগণিত ১ম পত্র','উচ্চতরগণিত ২য় পত্র','উদ্ভিদবিজ্ঞান','প্রাণিবিজ্ঞান',
+  'তথ্য ও যোগাযোগ প্রযুক্তি','বাংলা ১ম পত্র','বাংলা ২য় পত্র','English 1st paper','English 2nd paper'
+];
 
 const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, batches, teachers = TEACHERS }) => {
   const [selectedBatch, setSelectedBatch] = useState(batches[0] || 'HSC 2025');
@@ -191,7 +50,7 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
   const [newChapterName, setNewChapterName] = useState('');
   const [lastError, setLastError] = useState<string | null>(null);
 
-  const subjects = Object.keys(DEFAULT_CHAPTERS);
+  const subjects = SYLLABUS_SUBJECTS;
 
   const fetchProgress = async () => {
     setLoading(true);
@@ -212,15 +71,7 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
         console.error("Syllabus API error:", result.error, result.details);
         setIsTableMissing(result.tableMissing || false);
         // Fallback to empty array if API returns error
-        setProgress(DEFAULT_CHAPTERS[selectedSubject]?.map(chapterName => ({
-          id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
-          batch: selectedBatch,
-          subject: selectedSubject,
-          chapter_name: chapterName,
-          teacher_name: 'Unassigned',
-          status: 'Pending',
-          updated_at: new Date().toISOString()
-        })) || []);
+        setProgress([]);
         return;
       }
       
@@ -235,26 +86,9 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
       console.log(`[Syllabus] Received ${normalizedData.length} items from server for ${selectedBatch}/${selectedSubject}`);
       setIsTableMissing(result.tableMissing || false);
       
-      // Merge with default chapters and include any extra chapters from DB
-      const defaultChapters = (DEFAULT_CHAPTERS[selectedSubject] || []).map(n => n.normalize('NFC').trim());
-      const dbChapters = normalizedData.filter((p: SyllabusProgress) => {
-        return !defaultChapters.some(dn => dn === p.chapter_name);
-      });
-      
-      const mergedProgress = [...defaultChapters.map(chapterName => {
-        const existing = normalizedData.find((p: SyllabusProgress) => p.chapter_name === chapterName);
-        return existing || {
-          id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
-          batch: selectedBatch.normalize('NFC').trim(),
-          subject: selectedSubject.normalize('NFC').trim(),
-          chapter_name: chapterName,
-          teacher_name: 'Unassigned',
-          status: 'Pending',
-          updated_at: new Date().toISOString()
-        };
-      }), ...dbChapters];
-      
-      setProgress(mergedProgress);
+      // Only explicitly saved chapter names are shown; teaching status starts empty.
+      setProgress(normalizedData);
+
     } catch (error) {
       console.error("Failed to fetch syllabus progress:", error);
       // Fallback to default chapters on network error

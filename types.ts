@@ -104,7 +104,10 @@ export interface Student {
   monthlyPayments?: Record<string, Record<string, 'Paid' | 'Due'>>;
   
   feeRecords?: FeeRecord[];
+  balanceAdjustments?: BalanceAdjustment[];
 }
+
+export interface BalanceAdjustment { id: string; amount: number; reason: string; date: string; }
 
 export interface FeeRecord {
   id: string;

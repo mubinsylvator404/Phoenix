@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.students (
     course_fee_status TEXT DEFAULT 'Due',
     monthly_fee_status TEXT DEFAULT 'Due',
     fee_records JSONB DEFAULT '[]',
+    balance_adjustments JSONB NOT NULL DEFAULT '[]'::jsonb,
     subject_payments JSONB DEFAULT '{}',
     subject_payment_types JSONB DEFAULT '{}',
     subject_enrollment_dates JSONB DEFAULT '{}',
@@ -149,3 +150,6 @@ CREATE TABLE IF NOT EXISTS public.attendance (
 -- RLS for attendance table
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public all access attendance" ON public.attendance FOR ALL USING (true) WITH CHECK (true);
+
+-- Per-student admin balance adjustments (positive adds due; negative reduces due).
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS balance_adjustments JSONB NOT NULL DEFAULT '[]'::jsonb;

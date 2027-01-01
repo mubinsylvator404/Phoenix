@@ -406,7 +406,8 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
       }
     });
 
-    const due = Math.max(0, totalExpected - paid);
+    const manualBalanceAdjustment = (student.balanceAdjustments || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const due = Math.max(0, totalExpected - paid + manualBalanceAdjustment);
 
     return { paid, due };
   };
