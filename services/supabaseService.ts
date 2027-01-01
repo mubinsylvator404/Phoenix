@@ -204,20 +204,29 @@ export const syncData = async (table: string, data: any | any[], retries = 3, de
           }
 
           if (table === 'site_config') {
-            if (newItem.adminProfile) { 
+            // Keep legacy text and current JSONB columns synchronized during migration.
+            // Both representations are read by deployed clients; dropping camelCase
+            // fields here leaves adminProfile stale and can hide partial admins.
+            if (newItem.adminProfile !== undefined) {
               const strVal = typeof newItem.adminProfile === 'object' ? JSON.stringify(newItem.adminProfile) : newItem.adminProfile;
               newItem.admin_profile = strVal;
-              delete (newItem as any).adminProfile;
+              if (typeof newItem.adminProfile === 'string') {
+                try { newItem.adminProfile = JSON.parse(newItem.adminProfile); } catch { /* retain for diagnostics */ }
+              }
             }
-            if (newItem.footerData) { 
+            if (newItem.footerData !== undefined) {
               const strVal = typeof newItem.footerData === 'object' ? JSON.stringify(newItem.footerData) : newItem.footerData;
               newItem.footer_data = strVal;
-              delete (newItem as any).footerData;
+              if (typeof newItem.footerData === 'string') {
+                try { newItem.footerData = JSON.parse(newItem.footerData); } catch { /* retain for diagnostics */ }
+              }
             }
-            if (newItem.homeData) { 
+            if (newItem.homeData !== undefined) {
               const strVal = typeof newItem.homeData === 'object' ? JSON.stringify(newItem.homeData) : newItem.homeData;
               newItem.home_data = strVal;
-              delete (newItem as any).homeData;
+              if (typeof newItem.homeData === 'string') {
+                try { newItem.homeData = JSON.parse(newItem.homeData); } catch { /* retain for diagnostics */ }
+              }
             }
           }
 
