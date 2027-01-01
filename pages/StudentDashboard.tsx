@@ -458,6 +458,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
           </div>
 
           <div className="flex flex-col items-stretch sm:items-end gap-6 w-full lg:w-auto">
+            {enrolledSubjectsWithFees.length > 0 && (
             <div className="flex gap-3 sm:gap-4 w-full sm:w-auto">
               <div 
                 onClick={() => setShowPaidFees(true)}
@@ -471,6 +472,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
                 <p className="text-xl sm:text-2xl font-black text-red-700 dark:text-red-400">{totalDue} <span className="text-xs opacity-60">BDT</span></p>
               </div>
             </div>
+            )}
 
             <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
               <div className="hidden sm:flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl shadow-inner border border-slate-200/50 dark:border-slate-800/50 overflow-x-auto no-scrollbar max-w-full">
@@ -580,9 +582,8 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
           </section>
 
           {/* Assignments & Notifications */}
-          {true && (
-            <section className="bg-white dark:bg-slate-800 p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-[40px] shadow-xl border border-slate-100 dark:border-slate-700">
-              <div className="flex items-center justify-between mb-6 sm:mb-8">
+          <section className="bg-white dark:bg-slate-800 p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-[40px] shadow-xl border border-slate-100 dark:border-slate-700 min-w-0 overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-8">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-blue-500/10 rounded-lg">
                     <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" strokeWidth={2.5} />
@@ -627,7 +628,6 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
                 ))}
               </div>
             </section>
-          )}
 
           {/* Results Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
