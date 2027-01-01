@@ -482,6 +482,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
                 <button onClick={() => setActiveView('profile')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'profile' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>PROF</button>
               </div>
               
+              <button onClick={() => setShowMoreMenu(true)} className="sm:hidden inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-xs font-bold"><MoreHorizontal size={16}/> More</button>
               <button 
                 onClick={onLogout}
                 className="px-6 py-3 sm:px-6 sm:py-2.5 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 rounded-xl sm:rounded-3xl font-black text-xs sm:text-sm hover:bg-red-600 hover:text-white transition-all active:scale-95 shadow-xl shadow-slate-500/20 uppercase tracking-widest shrink-0"
@@ -579,10 +580,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
           </section>
 
           {/* Assignments & Notifications */}
-          {assignments.filter(a => 
-            (a.batch === 'All' || a.batch === student.batch) && 
-            (!a.subject || student.subjects?.includes(a.subject))
-          ).length > 0 && (
+          {true && (
             <section className="bg-white dark:bg-slate-800 p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-[40px] shadow-xl border border-slate-100 dark:border-slate-700">
               <div className="flex items-center justify-between mb-6 sm:mb-8">
                 <div className="flex items-center gap-3">
