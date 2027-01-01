@@ -476,7 +476,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
               <div className="hidden sm:flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl shadow-inner border border-slate-200/50 dark:border-slate-800/50 overflow-x-auto no-scrollbar max-w-full">
                 <button onClick={() => setActiveView('dashboard')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'dashboard' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>DASH</button>
                 <button onClick={() => setActiveView('leaderboard')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'leaderboard' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>LEAD</button>
-                <button onClick={() => setActiveView('notices')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'notices' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>NOTICE</button>
+
                 <button onClick={() => setActiveView('syllabus')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'syllabus' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>SYLLABUS</button>
                 <button onClick={() => setActiveView('resources')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'resources' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>RES</button>
                 <button onClick={() => setActiveView('profile')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'profile' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>PROF</button>
@@ -831,67 +831,6 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
             </div>
           </div>
         </div>
-      ) : activeView === 'notices' ? (
-        <section className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="bg-white dark:bg-slate-800 p-8 rounded-[40px] shadow-xl border border-slate-100 dark:border-slate-700">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="p-3 bg-orange-500/10 rounded-2xl">
-                <Bell className="w-6 h-6 text-orange-500" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">Notice Board</h3>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Important announcements and class schedules</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {notices
-                .filter(n => n.batch === 'All' || n.batch === student.batch)
-                .length === 0 ? (
-                  <div className="md:col-span-2 text-center py-20">
-                    <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No notices for your batch yet</p>
-                  </div>
-                ) : (
-                  notices
-                    .filter(n => n.batch === 'All' || n.batch === student.batch)
-                    .map(notice => (
-                      <motion.div 
-                        key={notice.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 space-y-4 relative overflow-hidden group"
-                      >
-                        <div className="absolute top-0 left-0 w-1 h-full bg-orange-500" />
-                        <div className="flex justify-between items-start">
-                          <span className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest ${notice.type === 'Announcement' ? 'bg-blue-500/10 text-blue-400' : 'bg-orange-500/10 text-orange-400'}`}>
-                            {notice.type}
-                          </span>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            {new Date(notice.createdAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h4 className="text-lg font-black text-slate-900 dark:text-white leading-tight">{notice.subject}</h4>
-                        <div className="grid grid-cols-2 gap-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                          <div className="flex items-center gap-2">
-                            <Calendar size={14} className="text-orange-500" />
-                            <span>{notice.date}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Clock size={14} className="text-orange-500" />
-                            <span>{notice.time}</span>
-                          </div>
-                        </div>
-                        {notice.note && (
-                          <div className="p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
-                            <p className="text-xs text-slate-600 dark:text-slate-400 italic">"{notice.note}"</p>
-                          </div>
-                        )}
-                      </motion.div>
-                    ))
-                )}
-            </div>
-          </div>
-        </section>
       ) : activeView === 'syllabus' ? (
         <SyllabusTracker 
           role={UserRole.STUDENT} 
@@ -1141,7 +1080,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
       {showMoreMenu && <div className="sm:hidden fixed inset-0 z-[80]"><button aria-label="Close menu" onClick={() => setShowMoreMenu(false)} className="absolute inset-0 bg-slate-950/40"/><aside className="absolute bottom-0 inset-x-0 rounded-t-3xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 p-5 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-2xl">
         <div className="flex items-center justify-between mb-4"><div><p className="text-sm font-bold text-slate-900 dark:text-white">More options</p><p className="text-xs text-slate-500">Other student tools</p></div><button onClick={() => setShowMoreMenu(false)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800" aria-label="Close"><X size={18}/></button></div>
         <div className="grid grid-cols-2 gap-2">
-          {[{id:'notices',label:'Notices',Icon:Bell},{id:'resources',label:'Resources',Icon:BookOpen},{id:'leaderboard',label:'Leaderboard',Icon:Trophy},{id:'profile',label:'My profile',Icon:UserCircle}].map(({id,label,Icon}) => <button key={id} onClick={() => {setActiveView(id as any);setShowMoreMenu(false);setShowPaidFees(false);}} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200"><Icon size={18} className="text-blue-600"/>{label}</button>)}
+          {[{id:'resources',label:'Resources',Icon:BookOpen},{id:'leaderboard',label:'Leaderboard',Icon:Trophy},{id:'profile',label:'My profile',Icon:UserCircle}].map(({id,label,Icon}) => <button key={id} onClick={() => {setActiveView(id as any);setShowMoreMenu(false);setShowPaidFees(false);}} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200"><Icon size={18} className="text-blue-600"/>{label}</button>)}
           <button onClick={() => {setShowPaidFees(true);setShowMoreMenu(false);}} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200"><FileText size={18} className="text-blue-600"/>Payment history</button>
           <button onClick={onLogout} className="flex items-center gap-3 rounded-xl border border-red-100 dark:border-red-900/50 p-3 text-left text-sm font-semibold text-red-600">Log out</button>
         </div></aside></div>}
