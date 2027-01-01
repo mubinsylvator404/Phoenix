@@ -29,11 +29,152 @@ interface SyllabusTrackerProps {
   teachers?: Teacher[];
 }
 
-const SYLLABUS_SUBJECTS = [
-  'পদার্থবিজ্ঞান ১ম পত্র','পদার্থবিজ্ঞান ২য় পত্র','রসায়ন ১ম পত্র','রসায়ন ২য় পত্র',
-  'উচ্চতরগণিত ১ম পত্র','উচ্চতরগণিত ২য় পত্র','উদ্ভিদবিজ্ঞান','প্রাণিবিজ্ঞান',
-  'তথ্য ও যোগাযোগ প্রযুক্তি','বাংলা ১ম পত্র','বাংলা ২য় পত্র','English 1st paper','English 2nd paper'
-];
+const DEFAULT_CHAPTERS: Record<string, string[]> = {
+  'পদার্থবিজ্ঞান ১ম পত্র': [
+    'ভৌত জগত ও পরিমাপ',
+    'ভেক্টর',
+    'গতিবিদ্যা',
+    'নিউটনীয় বলবিদ্যা',
+    'কাজ,শক্তি ও ক্ষমতা',
+    'মহakর্ষ ও অভিকর্ষ',
+    'পদার্থের গাঠনিক ধর্ম',
+    'পর্যায়বৃত্তিক গতি',
+    'তরঙ্গ',
+    'আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব'
+  ],
+  'পদার্থবিজ্ঞান ২য় পত্র': [
+    'তাপগতিবিদ্যা',
+    'স্থির তড়িৎ',
+    'চল তড়িৎ',
+    'তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব',
+    'তড়িৎ চৌম্বক আবেশ ও পরিবর্তী প্রবাহ',
+    'জ্যামিতিক আলোকবিজ্ঞান',
+    'ভৌত আলোকবিজ্ঞান',
+    'আধুনিক পদার্থবিজ্ঞানের সূচনা',
+    'পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান',
+    'সেমিকন্ডাক্টর ও ইলেক্ট্রনিক্স',
+    'জ্যোতির্বিজ্ঞান'
+  ],
+  'রসায়ন ১ম পত্র': [
+    'ল্যাবরেটরির নিরাপদ ব্যবহার',
+    'গুণগত রসায়ন',
+    'মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন',
+    'রাসায়নিক পরিবর্তন',
+    'কর্মমুখী রসায়ন'
+  ],
+  'রসায়ন ২য় পত্র': [
+    'পরিবেশ রসায়ন',
+    'জৈব রসায়ন',
+    'পরিমাণগত রসায়ন',
+    'তড়িৎ রসায়ন',
+    'অর্থনৈতিক রসায়ন'
+  ],
+  'উচ্চতরগণিত ১ম পত্র': [
+    'ম্যাট্রিক্স ও নির্ণায়ক',
+    'ভেক্টর',
+    'সরলরেখা',
+    'বৃত্ত',
+    'বিন্যাস ও সমাবেশ',
+    'ত্রিকোণমিতিক অনুপাত',
+    'সংযুক্ত ও যৌগিক কোণের ত্রিকোণমিতিক অনুপাত',
+    'ফাংশন ও ফাংশনের লেখচিত্র',
+    'অন্তরীকরণ',
+    'যোগজীকরণ'
+  ],
+  'উচ্চতরগণিত ২য় পত্র': [
+    'বাস্তব সংখ্যা ও অসমতা',
+    'যোগাশ্রয়ী প্রোগ্রাম',
+    'জটিল সংখ্যা',
+    'বহুপদী ও বহুপদী সমীকরণ',
+    'দ্বিপদী বিস্তৃতি',
+    'কনিক',
+    'বিপরীত ত্রিকোণমিতিক ফাংশনও ত্রিকোণমিতিক সমীকরণ',
+    'স্থিতিবিদ্যা',
+    'সমতলে বস্তুকণার গতি',
+    'বিস্তার পরিমাপ ও সম্ভাবনা'
+  ],
+  'উদ্ভিদবিজ্ঞান': [
+    'কোষ ও কোষের গঠন',
+    'কোষ বিভাজন',
+    'কোষ রসায়ন',
+    'অণুজীব',
+    'শৈবাল ও ছত্রাক',
+    'ব্রায়োফাইটা ও টেরিডোফাইটা',
+    'নগ্নবীজী ও আবৃতবীজী উদ্ভিদ',
+    'টিস্যু ও টিস্যুতন্ত্র',
+    'উদ্ভিদ শারীরতত্ত্ব',
+    'উদ্ভিদের প্রজনন',
+    'জীব প্রযুক্তি',
+    'জীবের পরিবেশ, বিস্তার ও সংরক্ষণ'
+  ],
+  'প্রাণিবিজ্ঞান': [
+    'প্রাণীর বিভিন্নতা ও শ্রেণিবিন্যাস',
+    'প্রাণীর পরিচিতিঃ হাইড্রা',
+    'প্রাণীর পরিচিতি: ঘাসফড়িং',
+    'প্রাণীর পরিচিতিঃ রুই মাছ',
+    'পরিপাক ও শোষণ',
+    'রক্ত ও রক্ত সঞ্চালন',
+    'শ্বসন ও শ্বাসক্রিয়া',
+    'বর্জ্য ও নিষ্কাশন',
+    'চলন ও অঙ্গচালনা',
+    'সমন্বয় ও নিয়ন্ত্রণ',
+    'মানব জীবনের ধারাবাহিকতা',
+    'মানবদেহের প্রতিরক্ষা',
+    'জিনতত্ত্ব ও বিবর্তন',
+    'প্রাণীর আচরণ'
+  ],
+  'তথ্য ও যোগাযোগ প্রযুক্তি': [
+    'বিশ্ব ও বাংলাদেশ',
+    'ডেটা কমিউনিকেশন ও কম্পিউটার নেটওয়ার্ক',
+    'সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস',
+    'ওয়েব ডিজাইন এবং HTML',
+    'প্রোগ্রামিং ভাষা',
+    'ডাটাবেইজ ম্যানেজমেন্ট সিস্টেম'
+  ],
+  'বাংলা ১ম পত্র': [
+    'all kobita',
+    'all golpo'
+  ],
+  'বাংলা ২য় পত্র': [
+    'বাংলা উচ্চারণের নিয়ম',
+    'বাংলা বানানের নিয়ম',
+    'বাংলা ভাষার ব্যাকরণিক শব্দশ্রেণি',
+    'উপসর্গ',
+    'প্রত্যয়',
+    'সমাস',
+    'বাক্যতত্ত্ব',
+    'বাংলা ভাষার অপপ্রয়োগ ও শুদ্ধ প্রয়োগ',
+    'কারক'
+  ],
+  'English 1st paper': [
+    'Unit 1',
+    'Unit 2',
+    'Unit 3',
+    'Unit 4',
+    'Unit 5',
+    'Unit 6',
+    'Unit 7',
+    'Unit 8',
+    'Unit 9',
+    'Unit 10',
+    'Unit 11',
+    'Unit 12'
+  ],
+  'English 2nd paper': [
+    'Articles',
+    'Preposition',
+    'Completing Sentences with clues',
+    'Completing Sentences',
+    'Right Form of Verbs',
+    'Changing Sentences',
+    'Narration',
+    'Pronoun Referencing',
+    'Modifiers',
+    'Sentence Connectors',
+    'Synonyms and Antonyms',
+    'Punctuation Marks'
+  ]
+};
 
 const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, batches, teachers = TEACHERS }) => {
   const [selectedBatch, setSelectedBatch] = useState(batches[0] || 'HSC 2025');
@@ -50,7 +191,7 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
   const [newChapterName, setNewChapterName] = useState('');
   const [lastError, setLastError] = useState<string | null>(null);
 
-  const subjects = SYLLABUS_SUBJECTS;
+  const subjects = Object.keys(DEFAULT_CHAPTERS);
 
   const fetchProgress = async () => {
     setLoading(true);
@@ -71,7 +212,15 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
         console.error("Syllabus API error:", result.error, result.details);
         setIsTableMissing(result.tableMissing || false);
         // Fallback to empty array if API returns error
-        setProgress([]);
+        setProgress(DEFAULT_CHAPTERS[selectedSubject]?.map(chapterName => ({
+          id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
+          batch: selectedBatch,
+          subject: selectedSubject,
+          chapter_name: chapterName,
+          teacher_name: 'Unassigned',
+          status: 'Pending',
+          updated_at: new Date().toISOString()
+        })) || []);
         return;
       }
       
@@ -86,13 +235,34 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
       console.log(`[Syllabus] Received ${normalizedData.length} items from server for ${selectedBatch}/${selectedSubject}`);
       setIsTableMissing(result.tableMissing || false);
       
-      // Only explicitly saved chapter names are shown; teaching status starts empty.
-      setProgress(normalizedData);
-
+      // Keep chapter names while leaving teacher and teaching-status fields blank.
+      const defaultChapters = (DEFAULT_CHAPTERS[selectedSubject] || []).map(n => n.normalize('NFC').trim());
+      const dbChapters = normalizedData.filter((p: SyllabusProgress) => !defaultChapters.includes(p.chapter_name));
+      const mergedProgress = [...defaultChapters.map(chapterName => {
+        const existing = normalizedData.find((p: SyllabusProgress) => p.chapter_name === chapterName);
+        return existing ? { ...existing, teacher_name: null, status: null, total_lectures: null } : {
+          id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
+          batch: selectedBatch.normalize('NFC').trim(),
+          subject: selectedSubject.normalize('NFC').trim(),
+          chapter_name: chapterName,
+          teacher_name: null,
+          status: null,
+          updated_at: new Date().toISOString()
+        };
+      }), ...dbChapters];
+      setProgress(mergedProgress);
     } catch (error) {
       console.error("Failed to fetch syllabus progress:", error);
-      // Keep the syllabus empty if the request fails; do not recreate legacy chapter/status data.
-      setProgress([]);
+      // Fallback to default chapters on network error
+      setProgress(DEFAULT_CHAPTERS[selectedSubject]?.map(chapterName => ({
+        id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
+        batch: selectedBatch,
+        subject: selectedSubject,
+        chapter_name: chapterName,
+        teacher_name: null,
+        status: null,
+        updated_at: new Date().toISOString()
+      })) || []);
     } finally {
       setLoading(false);
     }
@@ -196,8 +366,8 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
       batch: selectedBatch,
       subject: selectedSubject,
       chapter_name: normalizedName,
-      teacher_name: null,
-      status: null,
+      teacher_name: 'Unassigned',
+      status: 'Pending',
       updated_at: new Date().toISOString()
     };
 
@@ -472,25 +642,114 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {filteredProgress.map((item, idx) => (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.03 }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.05 }}
                 key={`${item.chapter_name}-${idx}`}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-5 py-4 shadow-sm"
+                className={`group relative bg-white/5 backdrop-blur-xl p-6 rounded-3xl border transition-all ${
+                  item.status === 'Finished' ? 'border-green-500/20 bg-green-500/5' : 
+                  item.status === 'Running' ? 'border-yellow-500/20 bg-yellow-500/5' : 
+                  'border-white/10'
+                }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <BookOpen size={18} className="shrink-0 text-blue-600" />
-                  <h4 className="truncate text-sm font-semibold text-slate-800 dark:text-white">{item.chapter_name}</h4>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                  <div className="space-y-4 flex-1 w-full">
+                    <div className="flex items-start sm:items-center gap-3">
+                      <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${
+                        item.status === 'Finished' ? 'bg-green-500/20 text-green-500' : 
+                        item.status === 'Running' ? 'bg-yellow-500/20 text-yellow-500' : 
+                        'bg-white/10 text-slate-400'
+                      }`}>
+                        {item.status === 'Finished' ? <CheckCircle2 size={20} /> : 
+                         item.status === 'Running' ? <PlayCircle size={20} /> : 
+                         <Clock size={20} />}
+                      </div>
+                      <h4 className="text-base font-black text-white uppercase tracking-tight leading-tight">{item.chapter_name}</h4>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 ml-1">
+                      <div className="flex items-center gap-2 text-slate-400">
+                        <User size={14} className="shrink-0" />
+                        {role !== UserRole.STUDENT ? (
+                          <select 
+                            value={item.teacher_name}
+                            onChange={(e) => handleUpdate(item, { teacher_name: e.target.value })}
+                            className="bg-transparent text-xs font-bold uppercase tracking-widest focus:outline-none text-white cursor-pointer hover:text-orange-500 transition-colors"
+                          >
+                            <option value="Unassigned">Unassigned</option>
+                            {teachers.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
+                          </select>
+                        ) : (
+                          <span className="text-xs font-bold uppercase tracking-widest">{item.teacher_name}</span>
+                        )}
+                      </div>
+
+                      {item.status === 'Finished' && (
+                        <div className="flex items-center gap-2 text-orange-500">
+                          <TrendingUp size={14} className="shrink-0" />
+                          <span className="text-xs font-black uppercase tracking-widest">
+                            {item.total_lectures || 0} Lectures
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start sm:items-end gap-4 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-0 border-white/5">
+                    {role !== UserRole.STUDENT ? (
+                      <div className="flex flex-col gap-4 w-full sm:items-end">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {['Pending', 'Running', 'Finished'].map((s) => (
+                            <button
+                              key={s}
+                              onClick={() => {
+                                if (s === 'Finished') {
+                                  setFinishingChapter(item);
+                                  setLecturesCount(item.total_lectures?.toString() || "0");
+                                } else {
+                                  handleUpdate(item, { status: s as any });
+                                }
+                              }}
+                              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${
+                                item.status === s 
+                                  ? s === 'Finished' ? 'bg-green-500 text-white shadow-green-500/20' : 
+                                    s === 'Running' ? 'bg-yellow-500 text-black shadow-yellow-500/20' : 
+                                    'bg-slate-500 text-white'
+                                  : 'bg-white/5 text-slate-500 hover:bg-white/10 hover:text-slate-300'
+                              }`}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between sm:justify-end w-full gap-4">
+                          {saving === item.id && (
+                            <div className="flex items-center gap-2 text-orange-500">
+                              <Loader2 size={12} className="animate-spin" />
+                              <span className="text-[8px] font-black uppercase tracking-widest">Saving...</span>
+                            </div>
+                          )}
+                          {item.id && !item.id.startsWith('temp-') && (
+                            <button 
+                              onClick={() => handleDeleteChapter(item)}
+                              className="px-3 py-1 text-[10px] font-bold text-red-500/40 hover:text-red-500 hover:bg-red-500/10 rounded-lg uppercase tracking-widest transition-all"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <span className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm ${
+                        item.status === 'Finished' ? 'bg-green-500/20 text-green-500 border border-green-500/20' : 
+                        item.status === 'Running' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/20' : 
+                        'bg-slate-500/20 text-slate-400 border border-white/10'
+                      }`}>
+                        {item.status}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                {role !== UserRole.STUDENT && item.id && !item.id.startsWith('temp-') && (
-                  <button
-                    onClick={() => handleDeleteChapter(item)}
-                    className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
-                    aria-label={`Delete ${item.chapter_name}`}
-                  >
-                    Delete
-                  </button>
-                )}
               </motion.div>
             ))}
           </div>
