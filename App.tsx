@@ -470,7 +470,7 @@ const App: React.FC = () => {
             if (cfg.id) setConfigId(cfg.id);
             if (cfg.logo) setLogo(cfg.logo);
             if (cfg.admin_profile || cfg.adminProfile) {
-              setAdminProfile(prev => ({ ...prev, ...safeParse(cfg.admin_profile || cfg.adminProfile) }));
+              setAdminProfile(prev => ({ ...prev, ...safeParse(cfg.adminProfile ?? cfg.admin_profile) }));
             }
             if (cfg.footer_data || cfg.footerData) {
               setFooterData(prev => ({ ...prev, ...safeParse(cfg.footer_data || cfg.footerData) }));
