@@ -1321,10 +1321,7 @@ const App: React.FC = () => {
           .filter(notice => {
             if (dismissedNoticeIds.includes(notice.id)) return false;
             if (role === UserRole.ADMIN) return false;
-            if (role === UserRole.STUDENT) {
-              // Class schedule notices are not shown as interruptive popups in the student portal.
-              return notice.type !== 'Class Schedule' && (notice.batch === 'All' || notice.batch === user?.batch);
-            }
+            if (role === UserRole.STUDENT) return false;
             if (role === UserRole.TEACHER) {
               return notice.facultyId === user?.id || notice.facultyId === 'All';
             }
