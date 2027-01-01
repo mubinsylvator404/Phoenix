@@ -1161,6 +1161,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <div className={`min-h-screen flex flex-col transition-colors duration-200 ${darkMode ? 'dark bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`}>
+      {!(role === UserRole.STUDENT && currentPage === 'student-dashboard') && (
       <Navbar 
         currentPage={currentPage} 
         navigate={navigate} 
@@ -1173,6 +1174,7 @@ const App: React.FC = () => {
         isSaving={isSaving}
       />
 
+      )}
       <Chatbot 
         isOpen={isChatbotOpen} 
         onClose={() => setIsChatbotOpen(false)} 
@@ -1193,7 +1195,7 @@ const App: React.FC = () => {
         </button>
       )}
       
-      <main className="flex-grow pt-20 md:pt-24">
+      <main className={"flex-grow " + (role === UserRole.STUDENT && currentPage === "student-dashboard" ? "pt-0 pb-24" : "pt-20 md:pt-24")}>
         <Routes>
           <Route path="/" element={<Home navigate={navigate} homeData={homeData} role={role} subjects={subjects} reviews={reviews} setReviews={setReviews} currentUser={user} />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
@@ -1306,11 +1308,13 @@ const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      {!(role === UserRole.STUDENT && currentPage === 'student-dashboard') && (
       <Footer 
         data={footerData} 
         navigate={navigate}
       />
 
+      )}
       {/* Notice Notification Overlay */}
       <div className="fixed bottom-24 right-6 z-[999] flex flex-col gap-4 pointer-events-none">
         {notices
