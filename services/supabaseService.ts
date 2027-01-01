@@ -565,7 +565,7 @@ export const fetchAllData = async () => {
       })),
       config: (configRes.data && configRes.data.length > 0) ? {
         ...configRes.data[0],
-        adminProfile: safeParse(configRes.data[0].admin_profile || configRes.data[0].adminProfile),
+        adminProfile: safeParse(configRes.data[0].adminProfile ?? configRes.data[0].admin_profile),
         footerData: safeParse(configRes.data[0].footer_data || configRes.data[0].footerData),
         homeData: safeParse(configRes.data[0].home_data || configRes.data[0].homeData)
       } : null
