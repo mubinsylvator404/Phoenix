@@ -6,6 +6,7 @@ import { getPerformanceInsight } from '../services/geminiService';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
 import { Trophy, Star, Award, Download, FileText, Search, Filter, ArrowLeft, Book, BookOpen, FlaskConical, Calculator, Cpu, Languages, Atom, Leaf, BarChart3, Lightbulb, Flame, Bell, Calendar, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Home, ClipboardList, GraduationCap, MoreHorizontal, X, UserCircle, BookMarked } from 'lucide-react';
 
 interface Props {
   student: Student;
@@ -288,7 +289,8 @@ const PaidFeesList = ({ student, subjects, onBack }: { student: Student, subject
 const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects, students, navigate, resources, assignments, notices }) => {
   const [insight, setInsight] = useState<PerformanceInsight | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeView, setActiveView] = useState<'dashboard' | 'profile' | 'resources' | 'leaderboard' | 'notices' | 'syllabus'>('dashboard');
+  const [activeView, setActiveView] = useState<'dashboard' | 'profile' | 'resources' | 'leaderboard' | 'notices' | 'syllabus' | 'assignments' | 'results'>('dashboard');
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showPaidFees, setShowPaidFees] = useState(false);
   const [selectedResourceSubject, setSelectedResourceSubject] = useState<{name: string, category: string} | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -305,6 +307,8 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
     return <Book className="w-6 h-6" />;
   };
 
+  const visibleAssignments = assignments.filter(a => (a.batch === 'All' || a.batch === student.batch) && (!a.subject || (student.subjects || []).includes(a.subject)));
+  const pendingAssignments = visibleAssignments.filter(a => student.assignmentSubmissions?.find(s => s.assignmentId === a.id)?.status !== 'Submitted');
   const hscSubjects = Array.from(new Set(resources.filter(r => r.category === 'HSC').map(r => r.subject))).filter(Boolean) as string[];
   const sscSubjects = Array.from(new Set(resources.filter(r => r.category === 'SSC').map(r => r.subject))).filter(Boolean) as string[];
 
@@ -435,8 +439,8 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
   const enrolledSubjectsWithFees = subjects.filter(s => (student.subjects || []).includes(s.name));
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-8">
-      <header className="bg-white dark:bg-slate-800 p-6 sm:p-10 md:p-12 rounded-[32px] md:rounded-[48px] shadow-[0_20px_50px_rgba(0,0,0,0.05)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-slate-100 dark:border-slate-700 relative overflow-hidden group">
+    <div className="max-w-7xl mx-auto w-full min-w-0 px-3 sm:px-6 lg:px-8 pt-3 sm:py-8 pb-28 sm:pb-8 space-y-4 sm:space-y-8 overflow-x-hidden">
+      <header className="bg-white dark:bg-slate-800 p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-[32px] shadow-sm border border-slate-100 dark:border-slate-700 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full -mr-48 -mt-48 blur-[100px] transition-all group-hover:bg-blue-500/10" />
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 lg:gap-10 relative z-10">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8 w-full lg:w-auto text-center sm:text-left">
@@ -469,7 +473,7 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
             </div>
 
             <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-              <div className="flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-xl sm:rounded-3xl shadow-inner border border-slate-200/50 dark:border-slate-800/50 overflow-x-auto no-scrollbar">
+              <div className="hidden sm:flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl shadow-inner border border-slate-200/50 dark:border-slate-800/50 overflow-x-auto no-scrollbar max-w-full">
                 <button onClick={() => setActiveView('dashboard')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'dashboard' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>DASH</button>
                 <button onClick={() => setActiveView('leaderboard')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'leaderboard' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>LEAD</button>
                 <button onClick={() => setActiveView('notices')} className={`whitespace-nowrap px-5 sm:px-8 py-2.5 sm:py-2.5 text-xs sm:text-sm font-black rounded-lg sm:rounded-2xl transition-all uppercase tracking-widest ${activeView === 'notices' ? 'bg-white dark:bg-slate-700 shadow-xl text-blue-600' : 'text-slate-500 hover:text-slate-700'}`}>NOTICE</button>
@@ -671,6 +675,17 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
           {/* Highest Scorers Tree */}
           <HighestScorersTree exams={exams} students={students} />
         </>
+      ) : activeView === 'assignments' ? (
+        <section className="space-y-4 min-w-0">
+          <div className="flex items-center justify-between gap-3"><div><h2 className="text-xl font-bold text-slate-900 dark:text-white">Assignments</h2><p className="text-sm text-slate-500 mt-1">Your tasks and submission status</p></div><span className="rounded-full bg-blue-50 text-blue-700 px-3 py-1.5 text-xs font-bold">{pendingAssignments.length} pending</span></div>
+          {visibleAssignments.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-8 text-center"><ClipboardList className="mx-auto mb-3 text-blue-500" size={32}/><h3 className="font-semibold text-slate-900 dark:text-white">No assignments yet</h3><p className="mt-1 text-sm text-slate-500">New assignments will appear here.</p></div> : visibleAssignments.map(assignment => {
+            const submission = student.assignmentSubmissions?.find(item => item.assignmentId === assignment.id);
+            const pending = submission?.status !== 'Submitted';
+            return <article key={assignment.id} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm min-w-0"><div className="flex flex-col sm:flex-row sm:justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold text-slate-900 dark:text-white break-words">{assignment.title}</h3><p className="mt-1 text-sm text-slate-500 break-words">{assignment.description}</p></div><span className={'self-start rounded-full px-3 py-1 text-xs font-semibold ' + (pending ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700')}>{submission?.status || 'Pending'}</span></div><div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500"><span>{assignment.subject || 'General'}</span><span>{assignment.totalMarks} marks</span>{assignment.dueDate && <span>Due {new Date(assignment.dueDate).toLocaleDateString()}</span>}</div></article>;
+          })}
+        </section>
+      ) : activeView === 'results' ? (
+        <section className="space-y-3"><h2 className="text-xl font-bold text-slate-900 dark:text-white">Exam results</h2>{studentResults.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-8 text-center"><GraduationCap className="mx-auto mb-3 text-blue-500" size={32}/><p className="font-semibold text-slate-900 dark:text-white">No results published yet</p></div> : studentResults.map((result,index) => <article key={result.name + index} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-slate-900 dark:text-white break-words">{result.name}</p><p className="text-xs text-slate-500 mt-1">{result.subject} · {result.date}</p></div><strong className="shrink-0 text-blue-700 dark:text-blue-300">{result.score}/{result.totalMarks}</strong></article>)}</section>
       ) : activeView === 'leaderboard' ? (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
@@ -1120,6 +1135,18 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
            </div>
         </section>
       )}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-[70] border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)]" aria-label="Student navigation">
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          {[{id:'dashboard',label:'Home',Icon:Home},{id:'syllabus',label:'Syllabus',Icon:BookMarked},{id:'assignments',label:'Tasks',Icon:ClipboardList},{id:'results',label:'Results',Icon:GraduationCap}].map(({id,label,Icon}) => <button key={id} onClick={() => {setActiveView(id as any);setShowPaidFees(false);setShowMoreMenu(false);}} className={'flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold ' + (activeView===id?'text-blue-700 bg-blue-50 dark:bg-blue-900/30':'text-slate-500')} aria-current={activeView===id?'page':undefined}><Icon size={20}/><span>{label}</span></button>)}
+        </div>
+      </nav>
+      {showMoreMenu && <div className="sm:hidden fixed inset-0 z-[80]"><button aria-label="Close menu" onClick={() => setShowMoreMenu(false)} className="absolute inset-0 bg-slate-950/40"/><aside className="absolute bottom-0 inset-x-0 rounded-t-3xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 p-5 pb-[max(env(safe-area-inset-bottom),1rem)] shadow-2xl">
+        <div className="flex items-center justify-between mb-4"><div><p className="text-sm font-bold text-slate-900 dark:text-white">More options</p><p className="text-xs text-slate-500">Other student tools</p></div><button onClick={() => setShowMoreMenu(false)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800" aria-label="Close"><X size={18}/></button></div>
+        <div className="grid grid-cols-2 gap-2">
+          {[{id:'notices',label:'Notices',Icon:Bell},{id:'resources',label:'Resources',Icon:BookOpen},{id:'leaderboard',label:'Leaderboard',Icon:Trophy},{id:'profile',label:'My profile',Icon:UserCircle}].map(({id,label,Icon}) => <button key={id} onClick={() => {setActiveView(id as any);setShowMoreMenu(false);setShowPaidFees(false);}} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200"><Icon size={18} className="text-blue-600"/>{label}</button>)}
+          <button onClick={() => {setShowPaidFees(true);setShowMoreMenu(false);}} className="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200"><FileText size={18} className="text-blue-600"/>Payment history</button>
+          <button onClick={onLogout} className="flex items-center gap-3 rounded-xl border border-red-100 dark:border-red-900/50 p-3 text-left text-sm font-semibold text-red-600">Log out</button>
+        </div></aside></div>}
     </div>
   );
 };
