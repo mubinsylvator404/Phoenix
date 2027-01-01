@@ -91,16 +91,8 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
 
     } catch (error) {
       console.error("Failed to fetch syllabus progress:", error);
-      // Fallback to default chapters on network error
-      setProgress(DEFAULT_CHAPTERS[selectedSubject]?.map(chapterName => ({
-        id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
-        batch: selectedBatch,
-        subject: selectedSubject,
-        chapter_name: chapterName,
-        teacher_name: 'Unassigned',
-        status: 'Pending',
-        updated_at: new Date().toISOString()
-      })) || []);
+      // Keep the syllabus empty if the request fails; do not recreate legacy chapter/status data.
+      setProgress([]);
     } finally {
       setLoading(false);
     }
@@ -204,8 +196,8 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
       batch: selectedBatch,
       subject: selectedSubject,
       chapter_name: normalizedName,
-      teacher_name: 'Unassigned',
-      status: 'Pending',
+      teacher_name: null,
+      status: null,
       updated_at: new Date().toISOString()
     };
 
@@ -480,114 +472,25 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {filteredProgress.map((item, idx) => (
               <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.05 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.03 }}
                 key={`${item.chapter_name}-${idx}`}
-                className={`group relative bg-white/5 backdrop-blur-xl p-6 rounded-3xl border transition-all ${
-                  item.status === 'Finished' ? 'border-green-500/20 bg-green-500/5' : 
-                  item.status === 'Running' ? 'border-yellow-500/20 bg-yellow-500/5' : 
-                  'border-white/10'
-                }`}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 px-5 py-4 shadow-sm"
               >
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-                  <div className="space-y-4 flex-1 w-full">
-                    <div className="flex items-start sm:items-center gap-3">
-                      <div className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${
-                        item.status === 'Finished' ? 'bg-green-500/20 text-green-500' : 
-                        item.status === 'Running' ? 'bg-yellow-500/20 text-yellow-500' : 
-                        'bg-white/10 text-slate-400'
-                      }`}>
-                        {item.status === 'Finished' ? <CheckCircle2 size={20} /> : 
-                         item.status === 'Running' ? <PlayCircle size={20} /> : 
-                         <Clock size={20} />}
-                      </div>
-                      <h4 className="text-base font-black text-white uppercase tracking-tight leading-tight">{item.chapter_name}</h4>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 ml-1">
-                      <div className="flex items-center gap-2 text-slate-400">
-                        <User size={14} className="shrink-0" />
-                        {role !== UserRole.STUDENT ? (
-                          <select 
-                            value={item.teacher_name}
-                            onChange={(e) => handleUpdate(item, { teacher_name: e.target.value })}
-                            className="bg-transparent text-xs font-bold uppercase tracking-widest focus:outline-none text-white cursor-pointer hover:text-orange-500 transition-colors"
-                          >
-                            <option value="Unassigned">Unassigned</option>
-                            {teachers.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
-                          </select>
-                        ) : (
-                          <span className="text-xs font-bold uppercase tracking-widest">{item.teacher_name}</span>
-                        )}
-                      </div>
-
-                      {item.status === 'Finished' && (
-                        <div className="flex items-center gap-2 text-orange-500">
-                          <TrendingUp size={14} className="shrink-0" />
-                          <span className="text-xs font-black uppercase tracking-widest">
-                            {item.total_lectures || 0} Lectures
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-start sm:items-end gap-4 w-full sm:w-auto pt-4 sm:pt-0 border-t sm:border-0 border-white/5">
-                    {role !== UserRole.STUDENT ? (
-                      <div className="flex flex-col gap-4 w-full sm:items-end">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {['Pending', 'Running', 'Finished'].map((s) => (
-                            <button
-                              key={s}
-                              onClick={() => {
-                                if (s === 'Finished') {
-                                  setFinishingChapter(item);
-                                  setLecturesCount(item.total_lectures?.toString() || "0");
-                                } else {
-                                  handleUpdate(item, { status: s as any });
-                                }
-                              }}
-                              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm ${
-                                item.status === s 
-                                  ? s === 'Finished' ? 'bg-green-500 text-white shadow-green-500/20' : 
-                                    s === 'Running' ? 'bg-yellow-500 text-black shadow-yellow-500/20' : 
-                                    'bg-slate-500 text-white'
-                                  : 'bg-white/5 text-slate-500 hover:bg-white/10 hover:text-slate-300'
-                              }`}
-                            >
-                              {s}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex items-center justify-between sm:justify-end w-full gap-4">
-                          {saving === item.id && (
-                            <div className="flex items-center gap-2 text-orange-500">
-                              <Loader2 size={12} className="animate-spin" />
-                              <span className="text-[8px] font-black uppercase tracking-widest">Saving...</span>
-                            </div>
-                          )}
-                          {item.id && !item.id.startsWith('temp-') && (
-                            <button 
-                              onClick={() => handleDeleteChapter(item)}
-                              className="px-3 py-1 text-[10px] font-bold text-red-500/40 hover:text-red-500 hover:bg-red-500/10 rounded-lg uppercase tracking-widest transition-all"
-                            >
-                              Delete
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <span className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm ${
-                        item.status === 'Finished' ? 'bg-green-500/20 text-green-500 border border-green-500/20' : 
-                        item.status === 'Running' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/20' : 
-                        'bg-slate-500/20 text-slate-400 border border-white/10'
-                      }`}>
-                        {item.status}
-                      </span>
-                    )}
-                  </div>
+                <div className="flex min-w-0 items-center gap-3">
+                  <BookOpen size={18} className="shrink-0 text-blue-600" />
+                  <h4 className="truncate text-sm font-semibold text-slate-800 dark:text-white">{item.chapter_name}</h4>
                 </div>
+                {role !== UserRole.STUDENT && item.id && !item.id.startsWith('temp-') && (
+                  <button
+                    onClick={() => handleDeleteChapter(item)}
+                    className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
+                    aria-label={`Delete ${item.chapter_name}`}
+                  >
+                    Delete
+                  </button>
+                )}
               </motion.div>
             ))}
           </div>

@@ -153,3 +153,7 @@ CREATE POLICY "Public all access attendance" ON public.attendance FOR ALL USING 
 
 -- Per-student admin balance adjustments (positive adds due; negative reduces due).
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS balance_adjustments JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- Syllabus rows store chapter names only at creation; teaching status and teacher are optional.
+ALTER TABLE public.syllabus_progress ALTER COLUMN teacher_name DROP NOT NULL;
+ALTER TABLE public.syllabus_progress ALTER COLUMN status DROP DEFAULT;
