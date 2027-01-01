@@ -927,6 +927,17 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }));
   };
 
+  const handleAdjustStudentBalance = (student: Student) => {
+    const rawAmount = window.prompt('Balance adjustment in BDT: positive adds due, negative reduces due.');
+    if (rawAmount === null) return;
+    const amount = Number(rawAmount);
+    if (!Number.isFinite(amount) || amount === 0) { alert('Enter a valid non-zero amount.'); return; }
+    const reason = window.prompt('Reason for this balance adjustment:');
+    if (!reason?.trim()) { alert('Please enter a reason.'); return; }
+    const adjustment = { id: `adj-${Date.now()}`, amount, reason: reason.trim(), date: new Date().toISOString().slice(0, 10) };
+    setStudents(prev => prev.map(item => item.id === student.id ? { ...item, balanceAdjustments: [...(item.balanceAdjustments || []), adjustment] } : item));
+  };
+
   const handleAddFee = () => {
     if (!addingFeeForStudent || !feeForm.subjectId) return;
 
@@ -1918,17 +1929,23 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">{student.class} • {student.batch || 'Unassigned'}</p>
                             </div>
                           </div>
+                          <div className="grid grid-cols-2 gap-2">
+                          <button onClick={() => handleAdjustStudentBalance(student)} className="w-full px-3 py-3 bg-blue-50 border border-blue-100 text-blue-700 rounded-2xl text-xs font-bold hover:bg-blue-600 hover:text-white transition-all">Adjust Balance</button>
                           <button 
                             onClick={() => { 
                               setAddingFeeForStudent(student); 
                               const firstSub = subjects.find(sub => student.subjects.includes(sub.name));
+                              const enrollmentDate = (firstSub && student.subjectEnrollmentDates?.[firstSub.id]) || student.joinDate || new Date().toISOString().split('T')[0];
+                              const enrollmentMonth = enrollmentDate.slice(0, 7);
+                              const [enrollYear, enrollMonth] = enrollmentMonth.split('-').map(Number);
+                              const monthEnd = enrollYear && enrollMonth ? `${enrollmentMonth}-${String(new Date(enrollYear, enrollMonth, 0).getDate()).padStart(2, '0')}` : new Date().toISOString().split('T')[0];
                               setFeeForm({ 
                                 receiptNo: (student.feeRecords?.length || 0) + 1,
                                 paymentDate: new Date().toISOString().split('T')[0],
                                 subjectId: firstSub?.id || '',
                                 feeType: firstSub?.paymentType || 'Monthly',
-                                fromDate: new Date().toISOString().split('T')[0],
-                                toDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0],
+                                fromDate: `${enrollmentMonth}-01`,
+                                toDate: monthEnd,
                                 paidAmount: firstSub?.fee || 0,
                                 discount: 0,
                                 paymentMode: 'Cash',
@@ -1941,6 +1958,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <Plus size={14} />
                             Add Payment
                           </button>
+                          </div>
                         </div>
                       </td>
                       <td className="px-8 py-6">

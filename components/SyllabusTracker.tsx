@@ -235,25 +235,21 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
       console.log(`[Syllabus] Received ${normalizedData.length} items from server for ${selectedBatch}/${selectedSubject}`);
       setIsTableMissing(result.tableMissing || false);
       
-      // Merge with default chapters and include any extra chapters from DB
+      // Keep chapter names while leaving teacher and teaching-status fields blank.
       const defaultChapters = (DEFAULT_CHAPTERS[selectedSubject] || []).map(n => n.normalize('NFC').trim());
-      const dbChapters = normalizedData.filter((p: SyllabusProgress) => {
-        return !defaultChapters.some(dn => dn === p.chapter_name);
-      });
-      
+      const dbChapters = normalizedData.filter((p: SyllabusProgress) => !defaultChapters.includes(p.chapter_name));
       const mergedProgress = [...defaultChapters.map(chapterName => {
         const existing = normalizedData.find((p: SyllabusProgress) => p.chapter_name === chapterName);
-        return existing || {
+        return existing ? { ...existing, teacher_name: null, status: null, total_lectures: null } : {
           id: `temp-${chapterName}-${selectedBatch}-${selectedSubject}`,
           batch: selectedBatch.normalize('NFC').trim(),
           subject: selectedSubject.normalize('NFC').trim(),
           chapter_name: chapterName,
-          teacher_name: 'Unassigned',
-          status: 'Pending',
+          teacher_name: null,
+          status: null,
           updated_at: new Date().toISOString()
         };
       }), ...dbChapters];
-      
       setProgress(mergedProgress);
     } catch (error) {
       console.error("Failed to fetch syllabus progress:", error);
@@ -263,8 +259,8 @@ const SyllabusTracker: React.FC<SyllabusTrackerProps> = ({ role, currentUser, ba
         batch: selectedBatch,
         subject: selectedSubject,
         chapter_name: chapterName,
-        teacher_name: 'Unassigned',
-        status: 'Pending',
+        teacher_name: null,
+        status: null,
         updated_at: new Date().toISOString()
       })) || []);
     } finally {

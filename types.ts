@@ -104,7 +104,10 @@ export interface Student {
   monthlyPayments?: Record<string, Record<string, 'Paid' | 'Due'>>;
   
   feeRecords?: FeeRecord[];
+  balanceAdjustments?: BalanceAdjustment[];
 }
+
+export interface BalanceAdjustment { id: string; amount: number; reason: string; date: string; }
 
 export interface FeeRecord {
   id: string;
@@ -320,8 +323,8 @@ export interface SyllabusProgress {
   batch: string;
   subject: string;
   chapter_name: string;
-  teacher_name: string;
-  status: 'Pending' | 'Running' | 'Finished';
+  teacher_name?: string | null;
+  status?: 'Pending' | 'Running' | 'Finished' | null;
   total_lectures?: number;
   updated_at: string;
 }
