@@ -758,7 +758,28 @@ const App: React.FC = () => {
     } else {
       const normalizedEmail = identifier.trim().toLowerCase();
       const isMasterAdmin = normalizedEmail === adminProfile.email.toLowerCase() && password === adminProfile.password;
-      const partialAdmin = adminProfile.partialAdmins?.find(pa => pa.email.toLowerCase() === normalizedEmail);
+      // Re-read the canonical admin profile at login time so stale app state or
+      // legacy cached config cannot incorrectly reject an authorized partial admin.
+      let currentAdminProfile = adminProfile;
+      try {
+        const { data: configRow, error: configError } = await supabase
+          .from('site_config')
+          .select('adminProfile')
+          .eq('id', configId)
+          .maybeSingle();
+        if (!configError && configRow?.adminProfile) {
+          currentAdminProfile = safeParse(configRow.adminProfile) as AdminUser;
+          setAdminProfile(prev => ({ ...prev, ...currentAdminProfile }));
+        } else if (configError) {
+          console.warn("[App] Could not refresh canonical admin profile:", configError.message);
+        }
+      } catch (refreshError) {
+        console.warn("[App] Admin profile refresh failed; using hydrated config:", refreshError);
+      }
+
+      const partialAdmin = currentAdminProfile.partialAdmins?.find(
+        pa => pa.email?.trim().toLowerCase() === normalizedEmail
+      );
 
       if (isMasterAdmin) {
         setRole(selectedRole);
