@@ -2523,7 +2523,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {activeTab === 'pending' && (
         <div className="bg-white/5 backdrop-blur-xl rounded-3xl md:rounded-3xl md:rounded-[48px] border border-white/10 shadow-2xl overflow-hidden">
-          <div className="p-10 border-b border-white/10 bg-white/5 flex justify-between items-center">
+          <div className="p-4 sm:p-10 border-b border-white/10 bg-white/5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
             <div className="space-y-1">
               <h3 className="text-2xl font-bold text-orange-500 uppercase tracking-tighter">Pending Approvals</h3>
               <p className="text-xs text-slate-500 font-bold uppercase tracking-[0.2em]">Admission Queue</p>
@@ -2532,7 +2532,31 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span className="text-xs font-bold text-orange-500 uppercase tracking-widest">{pendingStudents.length} Applications</span>
             </div>
           </div>
-          <div className="overflow-x-auto hide-scrollbar">
+          <div className="md:hidden p-3 sm:p-5 space-y-3">
+            {pendingStudents.map(student => (
+              <article key={student.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20 flex items-center justify-center font-bold text-lg">{student.name.charAt(0)}</div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-white text-base break-words">{student.name}</p>
+                    <p className="text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-lg px-2 py-1">Pending</span>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                  <span className="rounded-lg bg-white/5 px-3 py-2">{student.class}</span>
+                  <span className="rounded-lg bg-white/5 px-3 py-2">{student.batch || 'Batch not assigned'}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button onClick={() => setViewingStudent(student)} className="rounded-xl border border-white/10 px-3 py-3 text-xs font-bold text-slate-200 hover:bg-white/5">View Details</button>
+                  <button onClick={() => handleVerifyStudent(student.id)} className="rounded-xl bg-green-600 px-3 py-3 text-xs font-bold text-white hover:bg-green-500">Approve</button>
+                  <button onClick={() => deleteStudent(student.id)} className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-3 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
+                </div>
+              </article>
+            ))}
+            {pendingStudents.length === 0 && <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm font-bold text-slate-400">No pending applications.</div>}
+          </div>
+          <div className="hidden md:block overflow-x-auto hide-scrollbar">
             <table className="w-full text-left min-w-[800px]">
               <tbody className="divide-y divide-white/5">
                 {pendingStudents.map(student => (
