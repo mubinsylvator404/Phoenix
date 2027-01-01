@@ -756,17 +756,39 @@ const App: React.FC = () => {
         alert("Invalid teacher credentials.");
       }
     } else {
-      const isMasterAdmin = identifier.toLowerCase() === adminProfile.email.toLowerCase() && password === adminProfile.password;
-      const partialAdmin = adminProfile.partialAdmins?.find(pa => pa.email.toLowerCase() === identifier.toLowerCase() && pa.password === password);
+      const normalizedEmail = identifier.trim().toLowerCase();
+      const isMasterAdmin = normalizedEmail === adminProfile.email.toLowerCase() && password === adminProfile.password;
+      const partialAdmin = adminProfile.partialAdmins?.find(pa => pa.email.toLowerCase() === normalizedEmail);
 
-      if (isMasterAdmin || partialAdmin) {
-         setRole(selectedRole);
-         const loggedInUser = partialAdmin ? { ...partialAdmin, role: UserRole.ADMIN } : { ...adminProfile, role: UserRole.ADMIN };
-         setUser(loggedInUser);
-         safeSaveUser(loggedInUser, selectedRole);
-         navigate('admin-dashboard');
+      if (isMasterAdmin) {
+        setRole(selectedRole);
+        const loggedInUser = { ...adminProfile, role: UserRole.ADMIN };
+        setUser(loggedInUser);
+        safeSaveUser(loggedInUser, selectedRole);
+        navigate('admin-dashboard');
+        return;
+      }
+
+      if (partialAdmin) {
+        // Partial admins authenticate with their own Supabase Auth account.
+        // Do not compare or store their password in site_config.
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password
+        });
+        if (authError || !authData.user) {
+          console.error("[App] Partial admin Supabase authentication failed:", authError?.message);
+          alert("Invalid partial admin email or password. Please use the password configured in Supabase Auth.");
+          return;
+        }
+
+        const loggedInUser = { ...partialAdmin, role: UserRole.ADMIN };
+        setRole(selectedRole);
+        setUser(loggedInUser);
+        safeSaveUser(loggedInUser, selectedRole);
+        navigate('admin-dashboard');
       } else {
-        alert("Invalid admin credentials.");
+        alert("This account is not authorized for the Phoenix admin dashboard.");
       }
     }
   };
