@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Student, PerformanceInsight, Exam, Subject, ResourceItem, Assignment, Notice, UserRole } from '../types';
+import { Student, PerformanceInsight, Exam, Subject, ResourceItem, Assignment, UserRole } from '../types';
 import SyllabusTracker from '../components/SyllabusTracker';
 import { getPerformanceInsight } from '../services/geminiService';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer } from 'recharts';
@@ -17,7 +17,6 @@ interface Props {
   navigate: (p: string) => void;
   resources: ResourceItem[];
   assignments: Assignment[];
-  notices: Notice[];
 }
 
 const HighestScorersTree = ({ exams, students }: { exams: Exam[], students: Student[] }) => {
@@ -286,10 +285,10 @@ const PaidFeesList = ({ student, subjects, onBack }: { student: Student, subject
   );
 };
 
-const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects, students, navigate, resources, assignments, notices }) => {
+const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects, students, navigate, resources, assignments }) => {
   const [insight, setInsight] = useState<PerformanceInsight | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeView, setActiveView] = useState<'dashboard' | 'profile' | 'resources' | 'leaderboard' | 'notices' | 'syllabus' | 'assignments' | 'results'>('dashboard');
+  const [activeView, setActiveView] = useState<'dashboard' | 'profile' | 'resources' | 'leaderboard' | 'syllabus' | 'assignments' | 'results'>('dashboard');
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showPaidFees, setShowPaidFees] = useState(false);
   const [selectedResourceSubject, setSelectedResourceSubject] = useState<{name: string, category: string} | null>(null);
@@ -581,14 +580,14 @@ const StudentDashboard: React.FC<Props> = ({ student, exams, onLogout, subjects,
             </div>
           </section>
 
-          {/* Assignments & Notifications */}
+          {/* Assignments */}
           <section className="bg-white dark:bg-slate-800 p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-[40px] shadow-xl border border-slate-100 dark:border-slate-700 min-w-0 overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-8">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-blue-500/10 rounded-lg">
                     <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" strokeWidth={2.5} />
                   </div>
-                  <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Assignments & Notifications</h3>
+                  <h3 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Assignments</h3>
                 </div>
                 <span className="px-3 py-1 sm:px-4 sm:py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 text-[10px] sm:text-xs font-black rounded-full uppercase tracking-widest border border-blue-100 dark:border-blue-800">
                   {assignments.filter(a => (a.batch === 'All' || a.batch === student.batch) && (!a.subject || student.subjects?.includes(a.subject))).length} New
