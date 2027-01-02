@@ -1329,7 +1329,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="flex h-[100dvh] min-h-0 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden">
       {/* Sidebar (Desktop) */}
-      <aside className="hidden md:flex flex-col w-64 bg-[#0B1120] text-white h-full shrink-0">
+      <aside className="hidden lg:flex flex-col w-64 bg-[#0B1120] text-white h-full shrink-0">
         <div className="p-6 border-b border-white/10 flex items-center justify-center">
           <h2 className="text-xl font-black tracking-widest uppercase text-white">PHOENIX EDU</h2>
         </div>
@@ -1366,7 +1366,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
-        <div className="fixed inset-0 z-40 md:hidden flex">
+        <div className="fixed inset-0 z-40 lg:hidden flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setIsSidebarOpen(false)} />
           <aside className="w-64 bg-[#0B1120] text-white h-full relative z-50 flex flex-col">
             <div className="p-6 border-b border-white/10 flex items-center justify-between">
@@ -1409,7 +1409,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Main Content Area */}
-      <main className="relative min-w-0 w-0 flex-1 h-full overflow-x-hidden overflow-y-auto pb-24 md:pb-0">
+      <main className="relative min-w-0 w-full flex-1 h-full overflow-x-hidden overflow-y-auto pb-24 lg:pb-0">
         {/* Futuristic Ambient Glows */}
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-orange-500/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
@@ -1468,7 +1468,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
           </div>
-          <div className="md:hidden flex items-center justify-between bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+          <div className="lg:hidden flex items-center justify-between bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
             <button onClick={() => setIsSidebarOpen(true)} className="text-slate-600 dark:text-slate-300">
               <Menu size={24} />
             </button>
@@ -1761,7 +1761,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex items-center gap-6 relative z-10 w-full md:w-auto">
               </div>
             </div>
-            <div className="md:hidden p-3 sm:p-5 space-y-3">
+            <div className="lg:hidden p-3 sm:p-5 space-y-3">
               {verifiedStudents.map(student => (
                 <article key={student.id} className="w-full min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -1784,7 +1784,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               ))}
               {verifiedStudents.length === 0 && <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm font-bold text-slate-400">No verified students yet.</div>}
             </div>
-            <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
+            <div className="hidden lg:block max-w-full overflow-x-auto hide-scrollbar">
               <table className="w-full text-left min-w-[1000px]">
                 <thead>
                   <tr className="bg-white/5">
@@ -2555,7 +2555,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span className="text-xs font-bold text-orange-500 uppercase tracking-widest">{pendingStudents.length} Applications</span>
             </div>
           </div>
-          <div className="w-full min-w-0 md:hidden p-3 sm:p-5 space-y-3">
+          <div className="w-full min-w-0 lg:hidden p-3 sm:p-5 space-y-3">
             {pendingStudents.map(student => (
               <article key={student.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-4">
                 <div className="flex items-center gap-3 min-w-0">
@@ -2579,7 +2579,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             ))}
             {pendingStudents.length === 0 && <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm font-bold text-slate-400">No pending applications.</div>}
           </div>
-          <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
+          <div className="hidden lg:block max-w-full overflow-x-auto hide-scrollbar">
             <table className="w-full text-left min-w-[800px]">
               <tbody className="divide-y divide-white/5">
                 {pendingStudents.map(student => (
@@ -5975,7 +5975,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Mobile navigation: expose every section available to the current admin.
           Master admins see all dashboard sections; partial admins see only permitted sections. */}
-      <nav className="md:hidden fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin dashboard navigation">
+      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-[9999] border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin dashboard navigation">
         <div className="flex w-full items-stretch gap-1 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map(tab => (
             <button
