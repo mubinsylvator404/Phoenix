@@ -5952,26 +5952,26 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </main>
 
-      {/* Mobile quick navigation for the four most-used admin sections */}
-      <nav className="md:hidden fixed inset-x-0 bottom-0 z-[80] grid grid-cols-4 border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-1 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin quick navigation">
-        {[
-          { id: 'attendance', label: 'Attendance', icon: <CheckCircle size={19} /> },
-          { id: 'students', label: 'Students', icon: <Users size={19} /> },
-          { id: 'pending', label: 'Pending', icon: <AlertCircle size={19} />, count: pendingStudents.length },
-          { id: 'payments', label: 'Financial', icon: <CreditCard size={19} /> }
-        ].filter(item => tabs.some(tab => tab.id === item.id)).map(item => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => { setActiveTab(item.id); setIsSidebarOpen(false); }}
-            aria-current={activeTab === item.id ? 'page' : undefined}
-            className={`relative flex min-w-0 min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-bold transition-colors ${activeTab === item.id ? 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-500 dark:text-slate-400'}`}
-          >
-            {item.icon}
-            <span className="w-full truncate text-center">{item.label}</span>
-            {'count' in item && item.count > 0 && <span className="absolute top-0 right-1 min-w-4 rounded-full bg-orange-500 px-1 text-[9px] leading-4 text-white">{item.count}</span>}
-          </button>
-        ))}
+      {/* Mobile navigation: expose every section available to the current admin.
+          Master admins see all dashboard sections; partial admins see only permitted sections. */}
+      <nav className="md:hidden fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin dashboard navigation">
+        <div className="flex w-full items-stretch gap-1 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => { setActiveTab(tab.id); setIsSidebarOpen(false); }}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className={`relative flex min-w-[76px] min-h-[58px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 text-[10px] font-bold transition-colors ${activeTab === tab.id ? 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-500 dark:text-slate-400'}`}
+            >
+              <span className="relative">
+                {tab.icon}
+                {tab.id === 'pending' && pendingStudents.length > 0 && <span className="absolute -right-3 -top-2 min-w-4 rounded-full bg-orange-500 px-1 text-center text-[9px] leading-4 text-white">{pendingStudents.length}</span>}
+              </span>
+              <span className="max-w-[88px] truncate">{tab.label}</span>
+            </button>
+          ))}
+        </div>
       </nav>
     </div>
   );
