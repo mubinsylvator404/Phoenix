@@ -1327,7 +1327,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="flex h-[100dvh] min-h-0 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden">
+    <div className="relative flex h-[100dvh] min-h-0 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden">
       {/* Sidebar (Desktop) */}
       <aside className="hidden lg:flex flex-col w-64 bg-[#0B1120] text-white h-full shrink-0">
         <div className="p-6 border-b border-white/10 flex items-center justify-center">
@@ -1761,24 +1761,27 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex items-center gap-6 relative z-10 w-full md:w-auto">
               </div>
             </div>
-            <div className="lg:hidden p-3 sm:p-5 space-y-3">
+            <div className="lg:hidden w-full min-w-0 p-3 sm:p-4 space-y-3">
               {verifiedStudents.map(student => (
-                <article key={student.id} className="w-full min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center text-white font-black text-lg">{student.name.charAt(0)}</div>
+                <article key={student.id} className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-3 sm:p-4 space-y-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center text-white font-black text-lg">{student.name.charAt(0)}</div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-white text-base break-words">{student.name}</p>
-                      <p className="text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                      <p className="font-bold text-white text-sm sm:text-base leading-snug break-words">{student.name}</p>
+                      <p className="mt-1 text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                      {student.email && <p className="mt-1 text-xs text-slate-500 break-all">{student.email}</p>}
                     </div>
-                    {student.isBlocked && <span className="shrink-0 rounded-lg bg-red-500/10 px-2 py-1 text-[10px] font-bold text-red-400">Suspended</span>}
+                    {student.isBlocked && <span className="shrink-0 rounded-lg bg-red-500/10 px-2 py-1 text-[9px] font-bold text-red-400">Suspended</span>}
                   </div>
-                  <div className="flex flex-wrap gap-2 text-xs text-slate-300">
-                    <span className="rounded-lg bg-white/5 px-3 py-2">{student.class}</span>
-                    <span className="rounded-lg bg-white/5 px-3 py-2">{student.batch || 'Unassigned'}</span>
+                  <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
+                    <span className="max-w-full break-words rounded-lg bg-white/5 px-3 py-2">{student.class || 'Class not set'}</span>
+                    <span className="max-w-full break-words rounded-lg bg-white/5 px-3 py-2">{student.batch || 'Unassigned'}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => setViewingStudent(student)} className="rounded-xl border border-white/10 px-3 py-3 text-xs font-bold text-slate-200">View Details</button>
-                    <button onClick={() => { const newStatus = !student.isBlocked; setStudents(prev => prev.map(s => s.id === student.id ? { ...s, isBlocked: newStatus } : s)); alert(`Student account ${newStatus ? 'suspended' : 'activated'} successfully.`); }} className={`rounded-xl px-3 py-3 text-xs font-bold ${student.isBlocked ? 'bg-green-600 text-white' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>{student.isBlocked ? 'Activate' : 'Suspend'}</button>
+                    <button onClick={() => setViewingStudent(student)} className="min-h-11 rounded-xl border border-white/10 px-2 py-3 text-xs font-bold text-slate-200">View Details</button>
+                    <button onClick={() => { setEditingStudent(student); setStudentForm(student); }} className="min-h-11 rounded-xl border border-orange-500/20 bg-orange-500/10 px-2 py-3 text-xs font-bold text-orange-300">Edit</button>
+                    <button onClick={() => { const newStatus = !student.isBlocked; setStudents(prev => prev.map(s => s.id === student.id ? { ...s, isBlocked: newStatus } : s)); alert(`Student account ${newStatus ? 'suspended' : 'activated'} successfully.`); }} className={`min-h-11 rounded-xl px-2 py-3 text-xs font-bold ${student.isBlocked ? 'bg-green-600 text-white' : 'border border-red-500/20 bg-red-500/10 text-red-400'}`}>{student.isBlocked ? 'Activate' : 'Suspend'}</button>
+                    <button onClick={() => deleteStudent(student.id)} className="min-h-11 rounded-xl border border-red-500/20 px-2 py-3 text-xs font-bold text-red-400">Delete</button>
                   </div>
                 </article>
               ))}
@@ -2555,25 +2558,27 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span className="text-xs font-bold text-orange-500 uppercase tracking-widest">{pendingStudents.length} Applications</span>
             </div>
           </div>
-          <div className="w-full min-w-0 lg:hidden p-3 sm:p-5 space-y-3">
+          <div className="w-full min-w-0 lg:hidden p-3 sm:p-4 space-y-3">
             {pendingStudents.map(student => (
-              <article key={student.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 shrink-0 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20 flex items-center justify-center font-bold text-lg">{student.name.charAt(0)}</div>
+              <article key={student.id} className="w-full min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/80 p-3 sm:p-4 space-y-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20 flex items-center justify-center font-bold text-lg">{student.name.charAt(0)}</div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-white text-base break-words">{student.name}</p>
-                    <p className="text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                    <p className="font-bold text-white text-sm sm:text-base leading-snug break-words">{student.name}</p>
+                    <p className="mt-1 text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                    {student.email && <p className="mt-1 text-xs text-slate-500 break-all">{student.email}</p>}
                   </div>
-                  <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-lg px-2 py-1">Pending</span>
+                  <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 border border-orange-500/20 rounded-lg px-2 py-1">Pending</span>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs text-slate-300">
-                  <span className="rounded-lg bg-white/5 px-3 py-2">{student.class}</span>
+                <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
+                  <span className="rounded-lg bg-white/5 px-3 py-2">{student.class || 'Class not set'}</span>
                   <span className="rounded-lg bg-white/5 px-3 py-2">{student.batch || 'Batch not assigned'}</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button onClick={() => setViewingStudent(student)} className="rounded-xl border border-white/10 px-3 py-3 text-xs font-bold text-slate-200 hover:bg-white/5">View Details</button>
-                  <button onClick={() => handleVerifyStudent(student.id)} className="rounded-xl bg-green-600 px-3 py-3 text-xs font-bold text-white hover:bg-green-500">Approve</button>
-                  <button onClick={() => deleteStudent(student.id)} className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-3 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => setViewingStudent(student)} className="min-h-11 rounded-xl border border-white/10 px-2 py-3 text-xs font-bold text-slate-200 hover:bg-white/5">View Details</button>
+                  <button onClick={() => handleVerifyStudent(student.id)} className="min-h-11 rounded-xl bg-green-600 px-2 py-3 text-xs font-bold text-white hover:bg-green-500">Approve</button>
+                  <button onClick={() => { setEditingStudent(student); setStudentForm(student); }} className="min-h-11 rounded-xl border border-orange-500/20 bg-orange-500/10 px-2 py-3 text-xs font-bold text-orange-300">Edit</button>
+                  <button onClick={() => deleteStudent(student.id)} className="min-h-11 rounded-xl border border-red-500/20 bg-red-500/10 px-2 py-3 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white">Reject</button>
                 </div>
               </article>
             ))}
@@ -5975,7 +5980,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Mobile navigation: expose every section available to the current admin.
           Master admins see all dashboard sections; partial admins see only permitted sections. */}
-      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-[9999] border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin dashboard navigation">
+      <nav className="lg:hidden absolute inset-x-0 bottom-0 z-[9999] w-full border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.12)]" aria-label="Admin dashboard navigation">
         <div className="flex w-full items-stretch gap-1 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map(tab => (
             <button
