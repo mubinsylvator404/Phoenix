@@ -1253,10 +1253,12 @@ const App: React.FC = () => {
     }
   };
 
+  const isStandaloneDashboard = ['/student-dashboard', '/admin-dashboard', '/teacher-dashboard', '/omr'].includes(location.pathname);
+
   return (
     <ErrorBoundary>
-      <div className={`min-h-screen flex flex-col transition-colors duration-200 ${darkMode ? 'dark bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`}>
-      {!((role !== UserRole.GUEST) && ['student-dashboard', 'admin-dashboard', 'teacher-dashboard', 'omr'].includes(currentPage)) && (
+      <div className={`min-h-screen w-full min-w-0 overflow-x-hidden flex flex-col transition-colors duration-200 ${darkMode ? 'dark bg-slate-900 text-white' : 'bg-slate-50 text-slate-900'}`}>
+      {!isStandaloneDashboard && (
       <Navbar 
         currentPage={currentPage} 
         navigate={navigate} 
@@ -1290,7 +1292,7 @@ const App: React.FC = () => {
         </button>
       )}
       
-      <main className={"flex-grow " + (role === UserRole.STUDENT && currentPage === "student-dashboard" ? "pt-0 pb-24" : "pt-20 md:pt-24")}>
+      <main className={`flex-grow w-full min-w-0 ${isStandaloneDashboard ? 'pt-0 pb-0' : role === UserRole.STUDENT && currentPage === 'student-dashboard' ? 'pt-0 pb-24' : 'pt-20 md:pt-24'}`}>
         <Routes>
           <Route path="/" element={<Home navigate={navigate} homeData={homeData} role={role} subjects={subjects} reviews={reviews} setReviews={setReviews} currentUser={user} />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
@@ -1403,7 +1405,7 @@ const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!((role !== UserRole.GUEST) && ['student-dashboard', 'admin-dashboard', 'teacher-dashboard', 'omr'].includes(currentPage)) && (
+      {!isStandaloneDashboard && (
       <Footer 
         data={footerData} 
         navigate={navigate}
