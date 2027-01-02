@@ -1327,7 +1327,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden">
+    <div className="flex h-[100dvh] min-h-0 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden">
       {/* Sidebar (Desktop) */}
       <aside className="hidden md:flex flex-col w-64 bg-[#0B1120] text-white h-full shrink-0">
         <div className="p-6 border-b border-white/10 flex items-center justify-center">
@@ -1409,12 +1409,12 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 h-full overflow-y-auto relative">
+      <main className="relative min-w-0 w-0 flex-1 h-full overflow-x-hidden overflow-y-auto pb-24 md:pb-0">
         {/* Futuristic Ambient Glows */}
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-orange-500/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
 
-        <div className="max-w-7xl mx-auto px-4 py-6 md:py-8 space-y-6 md:space-y-8">
+        <div className="w-full max-w-7xl min-w-0 mx-auto px-3 sm:px-4 py-4 md:py-8 space-y-6 md:space-y-8">
           
           {/* Database Wellness & Diagnostics */}
           <div className="p-8 bg-slate-900/50 border border-white/5 rounded-[40px] space-y-8 relative overflow-hidden group">
@@ -5951,6 +5951,28 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
         </div>
       </main>
+
+      {/* Mobile quick navigation for the four most-used admin sections */}
+      <nav className="md:hidden fixed inset-x-0 bottom-0 z-[80] grid grid-cols-4 border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-1 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-8px_30px_rgba(15,23,42,0.08)]" aria-label="Admin quick navigation">
+        {[
+          { id: 'attendance', label: 'Attendance', icon: <CheckCircle size={19} /> },
+          { id: 'students', label: 'Students', icon: <Users size={19} /> },
+          { id: 'pending', label: 'Pending', icon: <AlertCircle size={19} />, count: pendingStudents.length },
+          { id: 'payments', label: 'Financial', icon: <CreditCard size={19} /> }
+        ].filter(item => tabs.some(tab => tab.id === item.id)).map(item => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => { setActiveTab(item.id); setIsSidebarOpen(false); }}
+            aria-current={activeTab === item.id ? 'page' : undefined}
+            className={`relative flex min-w-0 min-h-[58px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-bold transition-colors ${activeTab === item.id ? 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30' : 'text-slate-500 dark:text-slate-400'}`}
+          >
+            {item.icon}
+            <span className="w-full truncate text-center">{item.label}</span>
+            {'count' in item && item.count > 0 && <span className="absolute top-0 right-1 min-w-4 rounded-full bg-orange-500 px-1 text-[9px] leading-4 text-white">{item.count}</span>}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 };
