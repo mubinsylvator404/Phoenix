@@ -1750,18 +1750,41 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* TAB: Verified Students Directory */}
       {activeTab === 'students' && (
-        <div className="space-y-8 p-6 md:p-12">
-          <div className="bg-white/5 backdrop-blur-2xl rounded-[48px] shadow-2xl border border-white/10 overflow-hidden">
-            <div className="p-10 md:p-12 border-b border-white/10 flex flex-col md:flex-row justify-between items-center gap-8 bg-white/5 relative overflow-hidden">
+        <div className="w-full min-w-0 max-w-full overflow-hidden space-y-5 p-3 sm:p-5 md:p-12">
+          <div className="w-full min-w-0 max-w-full bg-white/5 backdrop-blur-2xl rounded-2xl md:rounded-[48px] shadow-2xl border border-white/10 overflow-hidden">
+            <div className="p-5 sm:p-7 md:p-12 border-b border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 bg-white/5 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-64 h-64 bg-blue-500/5 blur-[100px]"></div>
               <div className="space-y-2 relative z-10">
-                <h3 className="text-3xl font-black text-white uppercase tracking-tighter">Student Directory</h3>
+                <h3 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter break-words">Student Directory</h3>
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Verified Academic Records</p>
               </div>
               <div className="flex items-center gap-6 relative z-10 w-full md:w-auto">
               </div>
             </div>
-            <div className="overflow-x-auto hide-scrollbar">
+            <div className="md:hidden p-3 sm:p-5 space-y-3">
+              {verifiedStudents.map(student => (
+                <article key={student.id} className="w-full min-w-0 rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center text-white font-black text-lg">{student.name.charAt(0)}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-white text-base break-words">{student.name}</p>
+                      <p className="text-xs text-slate-400 break-all">{student.phone || student.ownPhone || 'No phone provided'}</p>
+                    </div>
+                    {student.isBlocked && <span className="shrink-0 rounded-lg bg-red-500/10 px-2 py-1 text-[10px] font-bold text-red-400">Suspended</span>}
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs text-slate-300">
+                    <span className="rounded-lg bg-white/5 px-3 py-2">{student.class}</span>
+                    <span className="rounded-lg bg-white/5 px-3 py-2">{student.batch || 'Unassigned'}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button onClick={() => setViewingStudent(student)} className="rounded-xl border border-white/10 px-3 py-3 text-xs font-bold text-slate-200">View Details</button>
+                    <button onClick={() => { const newStatus = !student.isBlocked; setStudents(prev => prev.map(s => s.id === student.id ? { ...s, isBlocked: newStatus } : s)); alert(`Student account ${newStatus ? 'suspended' : 'activated'} successfully.`); }} className={`rounded-xl px-3 py-3 text-xs font-bold ${student.isBlocked ? 'bg-green-600 text-white' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>{student.isBlocked ? 'Activate' : 'Suspend'}</button>
+                  </div>
+                </article>
+              ))}
+              {verifiedStudents.length === 0 && <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm font-bold text-slate-400">No verified students yet.</div>}
+            </div>
+            <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
               <table className="w-full text-left min-w-[1000px]">
                 <thead>
                   <tr className="bg-white/5">
@@ -2522,7 +2545,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {activeTab === 'pending' && (
-        <div className="bg-white/5 backdrop-blur-xl rounded-3xl md:rounded-3xl md:rounded-[48px] border border-white/10 shadow-2xl overflow-hidden">
+        <div className="w-full min-w-0 max-w-full bg-white/5 backdrop-blur-xl rounded-2xl md:rounded-[48px] border border-white/10 shadow-2xl overflow-hidden">
           <div className="p-4 sm:p-10 border-b border-white/10 bg-white/5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
             <div className="space-y-1">
               <h3 className="text-2xl font-bold text-orange-500 uppercase tracking-tighter">Pending Approvals</h3>
@@ -2532,7 +2555,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <span className="text-xs font-bold text-orange-500 uppercase tracking-widest">{pendingStudents.length} Applications</span>
             </div>
           </div>
-          <div className="md:hidden p-3 sm:p-5 space-y-3">
+          <div className="w-full min-w-0 md:hidden p-3 sm:p-5 space-y-3">
             {pendingStudents.map(student => (
               <article key={student.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 space-y-4">
                 <div className="flex items-center gap-3 min-w-0">
@@ -2556,7 +2579,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             ))}
             {pendingStudents.length === 0 && <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-sm font-bold text-slate-400">No pending applications.</div>}
           </div>
-          <div className="hidden md:block overflow-x-auto hide-scrollbar">
+          <div className="hidden md:block max-w-full overflow-x-auto hide-scrollbar">
             <table className="w-full text-left min-w-[800px]">
               <tbody className="divide-y divide-white/5">
                 {pendingStudents.map(student => (
@@ -2619,9 +2642,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </table>
           </div>
         </div>
-      )}
-
-      {/* TAB: Attendance Management Tracker */}
+      )}t Tracker */}
       {activeTab === 'attendance' && (
         <div className="space-y-8 p-4 md:p-6 lg:p-12">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 bg-white/5 backdrop-blur-2xl p-6 md:p-10 lg:p-12 rounded-[32px] md:rounded-[48px] border border-white/10 shadow-2xl relative overflow-hidden">
