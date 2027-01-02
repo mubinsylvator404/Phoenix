@@ -470,7 +470,27 @@ const App: React.FC = () => {
             if (cfg.id) setConfigId(cfg.id);
             if (cfg.logo) setLogo(cfg.logo);
             if (cfg.admin_profile || cfg.adminProfile) {
-              setAdminProfile(prev => ({ ...prev, ...safeParse(cfg.adminProfile ?? cfg.admin_profile) }));
+              // Merge both schema generations. Prefer canonical JSONB fields, but
+              // never discard partial admins that still exist in the legacy column.
+              const jsonbProfile = safeParse(cfg.adminProfile) as AdminUser;
+              const legacyProfile = safeParse(cfg.admin_profile) as AdminUser;
+              setAdminProfile(prev => {
+                const mergedAdmins = new Map<string, any>();
+                [
+                  ...(Array.isArray(jsonbProfile.partialAdmins) ? jsonbProfile.partialAdmins : []),
+                  ...(Array.isArray(legacyProfile.partialAdmins) ? legacyProfile.partialAdmins : []),
+                  ...(Array.isArray(prev.partialAdmins) ? prev.partialAdmins : [])
+                ].forEach((partialAdmin: any) => {
+                  const email = String(partialAdmin?.email || '').trim().toLowerCase();
+                  if (email) mergedAdmins.set(email, { ...(mergedAdmins.get(email) || {}), ...partialAdmin, email });
+                });
+                return {
+                  ...prev,
+                  ...legacyProfile,
+                  ...jsonbProfile,
+                  partialAdmins: Array.from(mergedAdmins.values())
+                };
+              });
             }
             if (cfg.footer_data || cfg.footerData) {
               setFooterData(prev => ({ ...prev, ...safeParse(cfg.footer_data || cfg.footerData) }));
@@ -769,7 +789,12 @@ const App: React.FC = () => {
           .maybeSingle();
 
         if (configError) {
-          console.error("[App] Failed to refresh admin profiles:", configError.message);
+          console.error("[App] Failed to refresh admin profiles:", {
+            message: configError.message,
+            code: configError.code,
+            details: configError.details,
+            configId
+          });
         } else if (configRow) {
           const jsonbProfile = safeParse(configRow.adminProfile) as AdminUser;
           const legacyProfile = safeParse(configRow.admin_profile) as AdminUser;
@@ -780,7 +805,7 @@ const App: React.FC = () => {
           ];
           const uniqueAdmins = new Map<string, any>();
           candidates.forEach((pa: any) => {
-            const email = pa?.email?.trim().toLowerCase();
+            const email = String(pa?.email || '').trim().toLowerCase();
             if (email) uniqueAdmins.set(email, { ...(uniqueAdmins.get(email) || {}), ...pa, email });
           });
           currentAdminProfile = {
@@ -797,13 +822,15 @@ const App: React.FC = () => {
             requestedEmail: normalizedEmail,
             matched: uniqueAdmins.has(normalizedEmail)
           });
+        } else {
+          console.error("[App] Admin profile refresh returned no site_config row:", { configId, requestedEmail: normalizedEmail });
         }
       } catch (refreshError) {
         console.error("[App] Admin profile refresh exception:", refreshError);
       }
 
       const partialAdmin = currentAdminProfile.partialAdmins?.find(
-        pa => pa.email?.trim().toLowerCase() === normalizedEmail
+        pa => String(pa?.email || '').trim().toLowerCase() === normalizedEmail
       );
 
       if (isMasterAdmin) {
